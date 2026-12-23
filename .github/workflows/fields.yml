@@ -1,0 +1,14 @@
+name: fields
+on: [push, pull_request]
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::notice title=Run::repository $GITHUB_REPOSITORY, event $GITHUB_EVENT_NAME, started by $GITHUB_ACTOR"
+          for n in 1 2 3; do
+            echo "::notice title=Issue $n::$(gh api "repos/antonadeyang2/harborline-compass/issues/$n/issue-field-values" --jq '[.[] | .issue_field_name + " = " + (.single_select_option.name // .value)] | join(" || ")')"
+          done
