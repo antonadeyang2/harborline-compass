@@ -1,0 +1,30 @@
+name: fields
+on: [push, pull_request]
+jobs:
+  default:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: antonadeyang2/harborline-compass
+          QUERY: '{repository(owner:"antonadeyang2",name:"harborline-compass"){issues(first:100){nodes{issueFieldValues(first:20){nodes{...on IssueFieldTextValue{field{...on IssueFieldText{name visibility}}}}}}}}}'
+        run: |
+          echo "::notice title=Run::repository $GITHUB_REPOSITORY, event $GITHUB_EVENT_NAME, actor $GITHUB_ACTOR"
+          for n in 1 2 3; do
+            echo "::notice title=Issue $n::$(gh api "repos/$REPO/issues/$n/issue-field-values" --jq 'map(.issue_field_name + " = " + (.value | tostring)) | join(" || ")')"
+          done
+          echo "::notice title=GraphQL for all issues::$(gh api graphql -f query="$QUERY" --jq '[.data.repository.issues.nodes[].issueFieldValues.nodes[] | select(.field) | .field.visibility + " " + .field.name] | join(", ")')"
+  nothing:
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: antonadeyang2/harborline-compass
+          QUERY: '{repository(owner:"antonadeyang2",name:"harborline-compass"){issues(first:100){nodes{issueFieldValues(first:20){nodes{...on IssueFieldTextValue{field{...on IssueFieldText{name visibility}}}}}}}}}'
+        run: |
+          echo "::notice title=Run::repository $GITHUB_REPOSITORY, event $GITHUB_EVENT_NAME, actor $GITHUB_ACTOR"
+          for n in 1 2 3; do
+            echo "::notice title=Issue $n::$(gh api "repos/$REPO/issues/$n/issue-field-values" --jq 'map(.issue_field_name + " = " + (.value | tostring)) | join(" || ")')"
+          done
+          echo "::notice title=GraphQL for all issues::$(gh api graphql -f query="$QUERY" --jq '[.data.repository.issues.nodes[].issueFieldValues.nodes[] | select(.field) | .field.visibility + " " + .field.name] | join(", ")')"
